@@ -1,22 +1,44 @@
 import streamlit as st
 import pandas as pd
 import pickle
+from datetime import datetime
+
+# Page config
+st.set_page_config(
+    page_title="Car Price Predictor",
+    page_icon="🚗",
+    layout="centered"
+)
 
 # Load model
 model = pickle.load(open("car_price_model.pkl", "rb"))
 model_columns = pickle.load(open("model_columns.pkl", "rb"))
 
-st.title("🚗 Car Price Prediction App")
+# Title
+st.title("🚗 Car Price Prediction")
+st.markdown("Predict the **estimated selling price** of a car using Machine Learning.")
 
-year = st.number_input("Year", 2000, 2025)
-km_driven = st.number_input("KM Driven", 0, 500000)
-owner = st.selectbox("Owner", [0,1,2,3])
+st.divider()
 
-fuel = st.selectbox("Fuel", ["Petrol", "Diesel", "CNG"])
-seller_type = st.selectbox("Seller Type", ["Dealer", "Individual"])
-transmission = st.selectbox("Transmission", ["Manual", "Automatic"])
+# Sidebar Inputs
+st.sidebar.header("Enter Car Details")
 
-if st.button("Predict Price"):
+year = st.sidebar.slider("Manufacturing Year", 2000, 2025, 2015)
+km_driven = st.sidebar.slider("KM Driven", 0, 300000, 50000)
+owner = st.sidebar.selectbox("Number of Previous Owners", [0,1,2,3])
+
+fuel = st.sidebar.selectbox("Fuel Type", ["Petrol", "Diesel", "CNG"])
+seller_type = st.sidebar.selectbox("Seller Type", ["Dealer", "Individual"])
+transmission = st.sidebar.selectbox("Transmission", ["Manual", "Automatic"])
+
+car_age = datetime.now().year - year
+
+st.write(f"📅 **Car Age:** {car_age} years")
+
+st.divider()
+
+# Prediction button
+if st.button("🔍 Predict Car Price"):
 
     input_dict = {
         "Year": year,
@@ -38,4 +60,10 @@ if st.button("Predict Price"):
 
     prediction = model.predict(input_df)
 
-    st.success(f"Predicted Price: {prediction[0]:.2f} Lakh")
+    st.success("### 💰 Estimated Selling Price")
+    st.metric(label="Predicted Price", value=f"{prediction[0]:.2f} Lakh")
+
+    st.info("⚠️ This prediction is based on historical data and may vary depending on market conditions.")
+
+st.divider()
+
